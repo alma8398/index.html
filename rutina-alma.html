@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rutina Gym – Alma</title>
+  <style>
+    :root{
+      --bg:#0b0c10;
+      --card:#12141b;
+      --muted:#1a1d26;
+      --text:#f4f6ff;
+      --sub:#b7bdd6;
+      --line:#232838;
+      --pill:#20263a;
+      --accent:#7c5cff;
+      --danger:#ff4d6d;
+      --ok:#2bd576;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --r:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(124,92,255,.25), transparent 55%),
+                  radial-gradient(900px 500px at 100% 0%, rgba(43,213,118,.18), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    .wrap{max-width:1100px;margin:0 auto;padding:20px}
+    header{
+      display:flex; gap:16px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+    h1{margin:0;font-size:22px;letter-spacing:.2px}
+    .subtitle{margin-top:6px;color:var(--sub);font-size:13px;display:flex;gap:8px;align-items:center}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+    button{
+      border:1px solid var(--line);
+      background:var(--muted);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      box-shadow:none;
+      transition:.15s;
+      font-weight:600;
+      font-size:13px;
+    }
+    button:hover{transform:translateY(-1px);border-color:#2e3550}
+    button.primary{background:linear-gradient(135deg, rgba(124,92,255,.95), rgba(124,92,255,.55)); border-color:transparent}
+    button.ghost{background:transparent}
+    button.danger{background:rgba(255,77,109,.1);border-color:rgba(255,77,109,.35);color:#ffd2da}
+    button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    input[type="file"]{display:none}
+    .grid{
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:14px;
+    }
+    @media (max-width: 900px){
+      .grid{grid-template-columns:1fr}
+    }
+    .card{
+      background:rgba(18,20,27,.82);
+      border:1px solid var(--line);
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
+    }
+    .card .hd{
+      padding:14px 14px 10px 14px;
+      border-bottom:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
+    .card .bd{padding:14px}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:6px 10px;border-radius:999px;
+      background:var(--pill); border:1px solid var(--line);
+      color:var(--sub); font-size:12px; font-weight:700;
+    }
+    .tabs{
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .tabbtn{
+      width:100%;
+      text-align:left;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(26,29,38,.8);
+      cursor:pointer;
+      transition:.15s;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+    }
+    .tabbtn.active{
+      border-color:rgba(124,92,255,.7);
+      background:rgba(124,92,255,.12);
+    }
+    .tag{font-size:11px;color:var(--sub);background:rgba(255,255,255,.04);border:1px solid var(--line);padding:4px 8px;border-radius:999px}
+    .search{
+      width:100%;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      outline:none;
+    }
+    .exlist{display:flex;flex-direction:column;gap:12px}
+    .ex{
+      display:grid;
+      grid-template-columns: 1fr 270px;
+      gap:12px;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.02);
+    }
+    @media (max-width: 900px){
+      .ex{grid-template-columns:1fr}
+    }
+    .ex h3{margin:0;font-size:15px}
+    .ex .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .imgbox{
+      border-radius:14px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      min-height:150px;
+      display:flex;align-items:center;justify-content:center;
+      color:var(--sub);
+      position:relative;
+    }
+    .imgbox img{width:100%;height:150px;object-fit:cover;display:block}
+    .small{font-size:12px;color:var(--sub);line-height:1.35}
+    textarea{
+      width:100%;
+      min-height:90px;
+      resize:vertical;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      outline:none;
+    }
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width: 900px){ .row{grid-template-columns:1fr} }
+    .toast{
+      position:fixed; left:50%; bottom:18px; transform:translateX(-50%);
+      background:#10131c; border:1px solid var(--line);
+      padding:10px 14px; border-radius:999px; box-shadow:var(--shadow);
+      color:var(--text); font-size:13px; font-weight:700;
+      display:none;
+    }
+    .toast.show{display:block}
+    /* Print */
+    @media print{
+      body{background:#fff;color:#000}
+      .no-print{display:none !important}
+      .wrap{max-width:900px}
+      .card{box-shadow:none;background:#fff;border:1px solid #ddd}
+      .ex{break-inside:avoid}
+      .imgbox{background:#f7f7f7;border:1px solid #ddd}
+      .pill, .tag{border:1px solid #ddd;background:#f4f4f4;color:#333}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap no-print">
+    <header>
+      <div>
+        <h1 id="title">Rutina Gym – Alma</h1>
+        <div class="subtitle">Adaptada a pecho operado y codo delicado (sin laterales, sin tríceps en polea, sin aperturas del pecho).</div>
+      </div>
+      <div class="toolbar">
+        <button class="primary" id="btnPrint">Imprimir</button>
+        <button id="btnExport">Exportar</button>
+        <button id="btnImport">Importar</button>
+        <input id="importFile" type="file" accept="application/json"/>
+        <button class="danger" id="btnClearImgs">Borrar fotos</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="hd">
+          <strong>Días</strong>
+          <span class="tag" id="cardioChip">Cardio</span>
+        </div>
+        <div class="bd">
+          <div class="tabs" id="tabs"></div>
+          <div style="margin-top:12px">
+            <input class="search" id="search" placeholder="Buscar ejercicio…" />
+            <div class="small" style="margin-top:10px">
+              <strong>Cardio:</strong> <span id="cardioText"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="hd">
+          <div>
+            <strong id="dayTitle">Día</strong>
+            <div class="small" id="dayHint">Sube una foto por ejercicio (captura, foto de la máquina, etc.)</div>
+          </div>
+          <span class="pill" id="dayTag">—</span>
+        </div>
+        <div class="bd">
+          <div class="row" style="margin-bottom:12px">
+            <div>
+              <div class="small" style="margin-bottom:6px"><strong>Notas</strong></div>
+              <textarea id="notes"></textarea>
+            </div>
+            <div>
+              <div class="small" style="margin-bottom:6px"><strong>Cardio</strong></div>
+              <textarea id="cardio"></textarea>
+              <div class="small" style="margin-top:8px">Se guarda automáticamente.</div>
+            </div>
+          </div>
+          <div class="exlist" id="exercises"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Print-only view -->
+  <div class="wrap print-only" style="display:none">
+    <div class="card">
+      <div class="hd">
+        <strong id="pTitle">Rutina Gym – Alma</strong>
+        <span class="pill" id="pCardio"></span>
+      </div>
+      <div class="bd" id="printContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = "alma_gym_webapp_v1";
+
+  const initialData = {
+    meta: {
+      title: "Rutina Gym – Alma",
+      notes: "Adaptada a pecho operado y codo delicado: sin laterales, sin tríceps en polea, sin aperturas del pecho.",
+      cardio: "Cinta inclinada 12–15% · 4.5–5.5 km/h · 15–20 min"
+    },
+    days: [
+      { id:"day1", title:"Día 1 – Pierna (glúteo + cuádriceps)", tag:"Pierna", exercises:[
+        { id:"d1e1", name:"Sentadilla libre o multipower", setsReps:"4×8-10", image:"" },
+        { id:"d1e2", name:"Prensa inclinada (pies altos)", setsReps:"3×10-12", image:"" },
+        { id:"d1e3", name:"Hip thrust", setsReps:"3×10-12", image:"" },
+        { id:"d1e4", name:"Zancadas caminando", setsReps:"3×10/cada pierna", image:"" },
+        { id:"d1e5", name:"Extensión cuádriceps", setsReps:"3×12-15", image:"" },
+        { id:"d1e6", name:"Abductores máquina", setsReps:"3×15-20", image:"" }
+      ]},
+      { id:"day2", title:"Día 2 – Espalda + bíceps (seguro pecho)", tag:"Espalda/Bíceps", exercises:[
+        { id:"d2e1", name:"Remo a una mano en polea (codo pegado)", setsReps:"4×10/cada lado", image:"" },
+        { id:"d2e2", name:"Jalón al pecho agarre neutro/cerrado", setsReps:"3×10-12", image:"" },
+        { id:"d2e3", name:"Remo sentado agarre cerrado", setsReps:"3×10", image:"" },
+        { id:"d2e4", name:"Pullover en polea (brazos rectos)", setsReps:"3×12", image:"" },
+        { id:"d2e5", name:"Curl bíceps (barra o mancuernas)", setsReps:"3×10-12", image:"" },
+        { id:"d2e6", name:"Curl martillo", setsReps:"3×12", image:"" }
+      ]},
+      { id:"day3", title:"Día 3 – Pierna (femoral + glúteo)", tag:"Pierna", exercises:[
+        { id:"d3e1", name:"Peso muerto rumano", setsReps:"4×8-10", image:"" },
+        { id:"d3e2", name:"Puente glúteo / hip thrust", setsReps:"3×10-12", image:"" },
+        { id:"d3e3", name:"Curl femoral (sentado o acostado)", setsReps:"3×12", image:"" },
+        { id:"d3e4", name:"Step-ups al banco", setsReps:"3×10/cada pierna", image:"" },
+        { id:"d3e5", name:"Patada de glúteo en polea o máquina", setsReps:"3×12-15", image:"" },
+        { id:"d3e6", name:"Gemelos de pie o sentado", setsReps:"3×15-20", image:"" }
+      ]},
+      { id:"day4", title:"Día 4 – Hombro + brazos (seguro pecho y codo)", tag:"Hombro/Brazos", exercises:[
+        { id:"d4e1", name:"Pájaros en máquina (deltoide posterior)", setsReps:"4×12-15", image:"" },
+        { id:"d4e2", name:"Pájaros con mancuernas en banco inclinado", setsReps:"3×12", image:"" },
+        { id:"d4e3", name:"Encogimientos de hombros con mancuernas (trapecio)", setsReps:"3×15", image:"" },
+        { id:"d4e4", name:"Curl bíceps", setsReps:"3×10-12", image:"" },
+        { id:"d4e5", name:"Curl martillo", setsReps:"3×12", image:"" },
+        { id:"d4e6", name:"Patada de tríceps con mancuerna", setsReps:"3×12", image:"" }
+      ]}
+    ]
+  };
+
+  const $ = (id)=>document.getElementById(id);
+  const toastEl = $("toast");
+  const showToast = (msg)=>{
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    setTimeout(()=>toastEl.classList.remove("show"), 2200);
+  };
+
+  const readStore = ()=>{
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }catch(e){ return null; }
+  };
+  const saveStore = (data)=>localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+  let data = readStore() || initialData;
+  let activeDayId = data.days[0].id;
+
+  function setMetaUI(){
+    $("title").textContent = data.meta.title;
+    $("notes").value = data.meta.notes;
+    $("cardio").value = data.meta.cardio;
+    $("cardioText").textContent = data.meta.cardio;
+    $("cardioChip").textContent = "Cardio";
+  }
+
+  function renderTabs(){
+    const tabs = $("tabs");
+    tabs.innerHTML = "";
+    data.days.forEach(day=>{
+      const btn = document.createElement("button");
+      btn.className = "tabbtn" + (day.id===activeDayId ? " active" : "");
+      btn.type = "button";
+      btn.innerHTML = `
+        <span>${day.title}</span>
+        <span class="tag">${day.tag}</span>
+      `;
+      btn.onclick = ()=>{
+        activeDayId = day.id;
+        $("search").value = "";
+        renderTabs();
+        renderDay();
+      };
+      tabs.appendChild(btn);
+    });
+  }
+
+  function fileToDataURL(file){
+    return new Promise((res, rej)=>{
+      const fr = new FileReader();
+      fr.onload = ()=>res(fr.result);
+      fr.onerror = rej;
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function updateExercise(dayId, exId, patch){
+    data.days = data.days.map(d=>{
+      if(d.id!==dayId) return d;
+      return {
+        ...d,
+        exercises: d.exercises.map(ex=> ex.id!==exId ? ex : ({...ex, ...patch}))
+      };
+    });
+    saveStore(data);
+    renderDay();
+  }
+
+  function renderDay(){
+    const day = data.days.find(d=>d.id===activeDayId);
+    $("dayTitle").textContent = day.title;
+    $("dayTag").textContent = day.tag;
+
+    const q = $("search").value.trim().toLowerCase();
+    const list = q
+      ? day.exercises.filter(ex => (ex.name+" "+ex.setsReps).toLowerCase().includes(q))
+      : day.exercises;
+
+    const wrap = $("exercises");
+    wrap.innerHTML = "";
+
+    list.forEach(ex=>{
+      const exEl = document.createElement("div");
+      exEl.className = "ex";
+
+      const left = document.createElement("div");
+      left.innerHTML = `
+        <h3>${ex.name}</h3>
+        <div class="meta">
+          <span class="pill">${ex.setsReps}</span>
+        </div>
+        <div class="actions">
+          <button class="primary" type="button">Subir foto</button>
+          <button class="ghost" type="button" ${ex.image ? "" : "disabled"}>Quitar</button>
+        </div>
+        <input type="file" accept="image/*" />
+      `;
+
+      const fileInput = left.querySelector('input[type="file"]');
+      const btnUpload = left.querySelectorAll("button")[0];
+      const btnClear  = left.querySelectorAll("button")[1];
+
+      btnUpload.onclick = ()=> fileInput.click();
+      fileInput.onchange = async (e)=>{
+        const f = e.target.files && e.target.files[0];
+        if(!f) return;
+        const url = await fileToDataURL(f);
+        updateExercise(activeDayId, ex.id, { image: url });
+        showToast("Foto guardada.");
+        e.target.value = "";
+      };
+
+      btnClear.onclick = ()=>{
+        updateExercise(activeDayId, ex.id, { image: "" });
+        showToast("Foto eliminada.");
+      };
+
+      const right = document.createElement("div");
+      right.className = "imgbox";
+      if(ex.image){
+        const img = document.createElement("img");
+        img.src = ex.image;
+        img.alt = "Foto: " + ex.name;
+        right.appendChild(img);
+      }else{
+        right.textContent = "Sin foto todavía";
+      }
+
+      exEl.appendChild(left);
+      exEl.appendChild(right);
+      wrap.appendChild(exEl);
+    });
+
+    $("cardioText").textContent = data.meta.cardio;
+  }
+
+  function exportJSON(){
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "rutina-alma.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Exportado.");
+  }
+
+  async function importJSON(file){
+    const text = await file.text();
+    try{
+      const parsed = JSON.parse(text);
+      if(!parsed || !parsed.days) throw new Error("Formato no válido");
+      data = parsed;
+      activeDayId = data.days?.[0]?.id || "day1";
+      saveStore(data);
+      setMetaUI();
+      renderTabs();
+      renderDay();
+      showToast("Importado.");
+    }catch(e){
+      showToast("Archivo no válido.");
+    }
+  }
+
+  function clearImages(){
+    data.days = data.days.map(d=>({
+      ...d, exercises: d.exercises.map(ex=>({...ex, image:""}))
+    }));
+    saveStore(data);
+    renderDay();
+    showToast("Fotos borradas.");
+  }
+
+  function buildPrint(){
+    const printWrap = document.querySelector(".print-only");
+    const noPrint = document.querySelector(".no-print");
+    // switch
+    noPrint.style.display = "none";
+    printWrap.style.display = "block";
+
+    $("pTitle").textContent = data.meta.title;
+    $("pCardio").textContent = data.meta.cardio;
+
+    const pc = $("printContent");
+    pc.innerHTML = `
+      <p style="margin:0 0 10px;color:#555"><strong>Notas:</strong> ${escapeHtml(data.meta.notes)}</p>
+    `;
+
+    data.days.forEach(day=>{
+      const section = document.createElement("div");
+      section.style.margin = "16px 0 22px";
+      section.innerHTML = `<h3 style="margin:0 0 10px">${escapeHtml(day.title)}</h3>`;
+      day.exercises.forEach(ex=>{
+        const row = document.createElement("div");
+        row.style.border = "1px solid #ddd";
+        row.style.borderRadius = "12px";
+        row.style.padding = "10px";
+        row.style.marginBottom = "10px";
+        row.style.display = "grid";
+        row.style.gridTemplateColumns = "1fr 220px";
+        row.style.gap = "10px";
+        row.style.alignItems = "start";
+
+        const left = document.createElement("div");
+        left.innerHTML = `<div style="font-weight:700">${escapeHtml(ex.name)}</div>
+                          <div style="color:#555;margin-top:4px">${escapeHtml(ex.setsReps)}</div>`;
+
+        const right = document.createElement("div");
+        right.style.border = "1px solid #ddd";
+        right.style.borderRadius = "12px";
+        right.style.overflow = "hidden";
+        right.style.background = "#f7f7f7";
+        right.style.height = "110px";
+        right.style.display = "flex";
+        right.style.alignItems = "center";
+        right.style.justifyContent = "center";
+        right.style.color = "#666";
+        right.style.fontSize = "12px";
+
+        if(ex.image){
+          const img = document.createElement("img");
+          img.src = ex.image;
+          img.style.width = "100%";
+          img.style.height = "110px";
+          img.style.objectFit = "cover";
+          right.innerHTML = "";
+          right.appendChild(img);
+        }else{
+          right.textContent = "Sin foto";
+        }
+
+        row.appendChild(left);
+        row.appendChild(right);
+        section.appendChild(row);
+      });
+      pc.appendChild(section);
+    });
+  }
+
+  function endPrint(){
+    document.querySelector(".print-only").style.display = "none";
+    document.querySelector(".no-print").style.display = "block";
+  }
+
+  function escapeHtml(str){
+    return String(str||"")
+      .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+  }
+
+  // Events
+  $("notes").addEventListener("input", (e)=>{
+    data.meta.notes = e.target.value;
+    saveStore(data);
+  });
+  $("cardio").addEventListener("input", (e)=>{
+    data.meta.cardio = e.target.value;
+    saveStore(data);
+    $("cardioText").textContent = data.meta.cardio;
+  });
+  $("search").addEventListener("input", renderDay);
+
+  $("btnExport").onclick = exportJSON;
+  $("btnImport").onclick = ()=> $("importFile").click();
+  $("importFile").onchange = (e)=>{
+    const f = e.target.files && e.target.files[0];
+    if(f) importJSON(f);
+    e.target.value = "";
+  };
+  $("btnClearImgs").onclick = clearImages;
+
+  $("btnPrint").onclick = ()=>{
+    buildPrint();
+    setTimeout(()=>{
+      window.print();
+      endPrint();
+    }, 50);
+  };
+
+  // Init
+  setMetaUI();
+  renderTabs();
+  renderDay();
+</script>
+</body>
+</html>
